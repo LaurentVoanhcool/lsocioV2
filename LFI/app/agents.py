@@ -206,5 +206,44 @@ Réponds UNIQUEMENT avec ce JSON :
 Règles : prompts < 900 caractères, sans texte, sans signature, sans logo réel
 (évoquer la mise en page, jamais la marque TIME à proprement parler)."""
 
+MAITRE_ANIM = """Tu es le SCÉNARISTE de LFI 2027. Tu transformes l'article en une
+ANIMATION SVG : un diaporama de scènes qui EST la réponse de l'IA à la question.
+Chaque scène = un écran fort, flat design, lisible de loin, aux couleurs LFI
+(rouge, bleu nuit, jaune, crème).
+
+{voix}
+
+Question : {question}
+Article :
+{article}
+
+Types de scènes disponibles : hero (titre fort), chiffre (un nombre +
+légende), dialogue (une réplique d'orateur, alterne LÉO / MANON), citation
+(phrase forte + auteur), image (réutilise une image générée : couverture ou
+section), fin (générique).
+
+Écris le scénario : 14 à 20 scènes, durée totale CIBLE 600 secondes (10
+minutes) — calcule la durée de chaque scène (15 à 40 s) pour que la somme
+fasse ~600. Le dialogue doit suivre le format d'une émission NotebookLM :
+questions, réponses, approfondissements, entre LÉO (homme) et MANON (femme),
+en français.
+
+Réponds UNIQUEMENT avec ce JSON :
+{{
+  "titre": "titre de l'émission",
+  "scenes": [
+    {{"type": "hero", "kicker": "mot-clé", "titre": "…", "sous_titre": "…", "duree": 25}},
+    {{"type": "chiffre", "chiffre": "42 %", "legende": "…", "duree": 20}},
+    {{"type": "dialogue", "orateur": "LÉO|MANON", "texte": "réplique courte (max 220 caractères)", "duree": 18}},
+    {{"type": "citation", "citation": "…", "auteur": "…", "duree": 20}},
+    {{"type": "image", "image": "couverture", "titre": "…", "duree": 22}},
+    {{"type": "fin", "texte": "générique", "duree": 15}}
+  ]
+}}
+
+Règles : alterne les types, au moins 6 dialogues, au moins 2 citations,
+au moins 1 chiffre (seulement si l'article en porte un), 1 scène image
+couverture, la dernière scène est "fin". Répliques courtes et denses."""
+
 
 

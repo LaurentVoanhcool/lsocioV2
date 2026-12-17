@@ -195,6 +195,20 @@ main { flex: 1; width: min(1040px, 94vw); margin: 0 auto; padding: 22px 0 40px; 
 .gallery .cover-frame { border-color: var(--rouge); box-shadow: 0 4px 0 rgba(228,3,46,.25); }
 .gallery .cover-frame figcaption { background: var(--rouge); color: #fff; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
+/* ---------- player d'animation ---------- */
+.anim-stage { position: fixed; inset: 0; background: var(--nuit-fonce); display: flex; flex-direction: column; }
+.anim-stage svg#animSvg { flex: 1; width: 100%; height: calc(100% - 64px); }
+.anim-hud { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--nuit); border-top: 4px solid var(--rouge); }
+.anim-hud button { width: 46px; height: 40px; border: 2px solid var(--jaune); background: transparent; color: var(--jaune); border-radius: 8px; font-size: 1rem; cursor: pointer; }
+.anim-hud button:hover { background: var(--jaune); color: var(--nuit-fonce); }
+.anim-hud #counter { color: var(--creme); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.anim-bar { flex: 1; height: 10px; background: rgba(255,255,255,.12); border-radius: 6px; overflow: hidden; }
+.anim-bar #bar { height: 100%; width: 0; background: var(--rouge); transition: width .4s linear; }
+.anim-back { color: var(--creme); text-decoration: none; font-size: .85rem; padding: 8px 14px; border-radius: 8px; background: rgba(255,255,255,.08); }
+.anim-back:hover { background: var(--rouge); }
+.anim-link { display: inline-block; background: var(--nuit); color: #fff; text-decoration: none; font-weight: 800; padding: 10px 20px; border-radius: 10px; box-shadow: 0 3px 0 var(--nuit-fonce); }
+.anim-link:hover { background: var(--rouge); box-shadow: 0 3px 0 var(--rouge-fonce); }
+
 /* ---------- pied ---------- */
 .footer { background: var(--nuit-fonce); color: #9FB0C8; text-align: center; padding: 16px; font-size: .82rem; }
 .footer p { margin: 0; }

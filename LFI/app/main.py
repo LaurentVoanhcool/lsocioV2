@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config, engine, images, writer
+from . import animation, config, engine, images, writer
 from . import md as markdown
 from .db import db, log_event
 from .dispatcher import dispatcher
@@ -145,6 +145,20 @@ async def run_state(run_id: int):
         return JSONResponse({"error": "run introuvable"}, status_code=404)
     return {"status": row["status"], "phase": row["phase"],
             "qcm_ready": bool(row["qcm"]), "workflow": row["workflow"]}
+
+
+@app.get("/run/{run_id}/animation", response_class=HTMLResponse)
+async def animation_page(request: Request, run_id: int):
+    run = db().execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+    if not run:
+        return RedirectResponse("/", status_code=303)
+    scenario = animation.scenario_of(run_id)
+    if not scenario:
+        return RedirectResponse(f"/run/{run_id}", status_code=303)
+    imgs = images.for_run(run_id)
+    return templates.TemplateResponse(
+        request, "animation.html",
+        {"run": run, "scenario": scenario, "imgs": imgs})
 
 
 @app.get("/keys", response_class=HTMLResponse)

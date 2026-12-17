@@ -55,6 +55,9 @@
   {% if article.chapeau %}<p class="qcm-analyse">{{ article.chapeau }}</p>{% endif %}
   <div class="article-body">{{ markdown.render(article.article) | safe }}</div>
   {% if article.note %}<p class="hint">Comité de lecture : <b>{{ article.note }}/10</b></p>{% endif %}
+  {% if run.animation %}
+  <p><a class="anim-link" href="/run/{{ run.id }}/animation">▶ Lancer l'animation — la réponse de l'IA</a></p>
+  {% endif %}
 </section>
 {% endif %}
 
