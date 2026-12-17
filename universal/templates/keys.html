@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}UNIVERSAL — Clés API{% endblock %}
+{% block body %}
+<h1>Clés API — pool multi-clés</h1>
+<p class="meta">Une clé par ligne. Chaque clé a son propre quota RPM ; quand une clé
+dépasse son RPM, elle est mise en pause puis reprend automatiquement.</p>
+<form method="post" action="/keys/add" class="keys-form">
+  <textarea name="api_key" rows="4" required placeholder="Une clé par ligne..."></textarea>
+  <input name="label" placeholder="Étiquette (ex : agnes-1)">
+  <input name="rpm_limit" type="number" min="1" value="10">
+  <button class="btn primary">Ajouter</button>
+</form>
+<table class="keys-table">
+  <tr><th>ID</th><th>Étiquette</th><th>RPM</th><th>OK</th><th>KO</th><th>État</th><th></th></tr>
+  {% for k in keys %}
+  <tr>
+    <td>{{ k.id }}</td><td>{{ k.label }}</td><td>{{ k.rpm_limit }}</td>
+    <td>{{ k.ok }}</td><td>{{ k.fails }}</td>
+    <td>{{ 'active' if k.active else 'désactivée' }}</td>
+    <td class="row-actions">
+      <form method="post" action="/keys/{{ k.id }}/toggle"><button>{{ 'Désactiver' if k.active else 'Activer' }}</button></form>
+      <form method="post" action="/keys/{{ k.id }}/delete"><button class="danger">Supprimer</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  {% if not keys %}<tr><td colspan="7" class="meta">Aucune clé : ajoute-en au moins une pour lancer une mission.</td></tr>{% endif %}
+</table>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}UNIVERSAL — Mission #{{ camp.id }}{% endblock %}
+{% block body %}
+<header class="campaign-head">
+  <h1>#{{ camp.id }} — {{ camp.question }}</h1>
+  <div class="head-actions">
+    {% if camp.status == 'done' %}
+    <a class="btn" href="/mission/{{ camp.id }}/article">L'article</a>
+    <a class="btn" href="/mission/{{ camp.id }}/rapport">Le rapport</a>
+    {% endif %}
+  </div>
+</header>
+
+<div id="loader" class="loader {% if camp.status == 'done' %}hidden{% endif %}">
+  <div class="spinner"></div>
+  <div id="loader-text">L'IA maître analyse la question et prépare le dispositif…</div>
+</div>
+
+<section id="master-block" class="hud-row hidden">
+  <div class="block">
+    <h3>IA maître &amp; dispositif</h3>
+    <div id="master-view"></div>
+  </div>
+  <div class="block">
+    <h3>Comité recruté <small>par l'IA, pour cette question</small></h3>
+    <div id="agents-list" class="agents-list"></div>
+  </div>
+</section>
+
+<section class="hud-row">
+  <div class="block">
+    <h3>Sections</h3>
+    <div id="parts-list" class="parts-list"></div>
+  </div>
+  <div class="block">
+    <h3>Pool de clés <small>RPM individuel, pause automatique</small></h3>
+    <div id="rpm-list" class="rpm-list"></div>
+  </div>
+</section>
+
+<section class="hud-row">
+  <div class="block wide">
+    <h3>Journal</h3>
+    <div id="event-feed" class="event-feed"></div>
+  </div>
+</section>
+
+<script>window.MISSION_ID = {{ camp.id }}; window.STATUS = "{{ camp.status }}";</script>
+<script src="/static/js/mission.js"></script>
+{% endblock %}

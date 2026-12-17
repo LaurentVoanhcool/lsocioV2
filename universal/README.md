@@ -1,0 +1,37 @@
+# UNIVERSAL — chat LLM multi-agents universel
+
+App locale (FastAPI + SQLite) inspirée de SOCIOV1, mais **universelle** : plus
+uniquement de la sociologie. L'IA maître lit la question (n'importe quel
+domaine) et définit elle-même : son propre profil, les agents experts réels à
+recruter, le type de contenu, la stratégie, le public et le workflow
+multi-agents. Rien n'est figé.
+
+## Lancer (Windows)
+
+Double-cliquer `universal.bat` : il installe tout (venv, dépendances, serveur,
+navigateur). Serveur : http://127.0.0.1:8602 — page Clés API pour le pool
+multi-clés (RPM individuel par clé, pause automatique si dépassement).
+
+## Flux
+
+```
+question (+ très grande fenêtre de contexte libre)
+→ IA MAÎTRE      définit maître, agents, type de contenu, stratégie, public,
+                 workflow (standard, débat, investigation, vulgarisation, essai)
+→ AGENTS         chaque expert écrit sa section en bulk sur le pool de clés
+→ COMITÉ         grille de lecture, réécriture si note < 8
+→ ÉDITEUR        assemblage : article complet + rapport garanti non vide
+                 (repli rule-based si l'IA échoue)
+```
+
+## Sorties (par étapes)
+
+1. **Article complet** (livré) — style profond Steiner/Céline sans vulgarité,
+   ligne éditoriale : humanité, pacifisme, anti-impérialisme, pro-BRICS,
+   LFI/Mélenchon, Assange.
+2. **Animation SVG 10 min** avec dialogue homme/femme en français et TTS locale
+   (voix fr-FR installées par `universal.bat` via edge-tts) — à venir.
+3. **Images SUPER TIME MAGAZINE** — « comment TIME aurait traité la question,
+   quel artiste sait la traiter » — à venir.
+4. **QCM interactif dynamique** généré par l'IA (8 questions, tout remplir par
+   défaut, cases à cocher agents / contenu / stratégie / public) — à venir.
