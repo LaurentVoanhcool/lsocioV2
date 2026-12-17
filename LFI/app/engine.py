@@ -77,10 +77,9 @@ async def _prepare_qcm(run_id: int, question: str, context: str) -> None:
                 raise ValueError("JSON du QCM incomplet ou illisible")
             data = _sanitize(run_id, data)
             db().execute(
-                "UPDATE runs SET qcm = ?, workflow = ?, status = 'qcm_ready',"
+                "UPDATE runs SET qcm = ?, status = 'qcm_ready',"
                 " phase = 'QCM prêt — à toi de jouer' WHERE id = ?",
-                (json.dumps(data, ensure_ascii=False),
-                 str(data.get("workflow", ""))[:400], run_id))
+                (json.dumps(data, ensure_ascii=False), run_id))
             db().commit()
             log_event(run_id, "LFI-MAÎTRE",
                       f"QCM prêt : {len(data['questions'])} questions, "
