@@ -336,6 +336,7 @@ async def _run_impl(mission_id: int) -> None:
         except Exception as exc:  # noqa: BLE001 — les images ne bloquent jamais
             log_event(mission_id, "SUPER TIME MAGAZINE",
                       f"Échec des images (non bloquant) : {str(exc)[:150]}", "warn")
+    _set(mission_id, phase="terminée")
 
 
 def _rapport_rule_based(camp: dict, parts: list[dict], mview: dict) -> str:

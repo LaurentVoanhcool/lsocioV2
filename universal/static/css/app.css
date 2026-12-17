@@ -65,3 +65,8 @@ label { display: block; margin: 1rem 0 .3rem; font-weight: bold; }
 #progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width .3s; }
 .counter { color: #777; font-size: .9rem; white-space: nowrap; }
 img.cover-time { width: 100%; max-width: 560px; display: block; margin: 0 0 1.6rem; border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.images-list { display: flex; gap: 1rem; flex-wrap: wrap; }
+.mag-img { margin: 0; max-width: 300px; }
+.mag-img img { width: 100%; border: 1px solid var(--line); }
+.mag-img figcaption { font-size: .85rem; color: #777; padding: .2rem 0; }
+button.btn.danger { background: transparent; }

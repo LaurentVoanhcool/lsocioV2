@@ -33,6 +33,8 @@
       <span class="meta">{{ m.status }} · {{ m.phase }} · {{ m.done }} sections</span>
       {% if m.status == 'done' %}
       <a class="mini" href="/mission/{{ m.id }}/article">article</a>
+      {% if m.has_anim %}<a class="mini" href="/mission/{{ m.id }}/animation">animation</a>{% endif %}
+      <a class="mini" href="/mission/{{ m.id }}/rapport">rapport</a>
       {% endif %}
     </li>
     {% endfor %}

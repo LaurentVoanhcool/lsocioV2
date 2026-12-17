@@ -123,6 +123,17 @@ function render(s) {
 
   document.getElementById("event-feed").innerHTML = (s.events || []).map(e =>
     `<div class="${esc(e.kind)}">[${esc(e.ts)}] <b>${esc(e.who)}</b> — ${esc(e.msg)}</div>`).join("");
+
+  const imgs = s.images || {};
+  const imgBlock = document.getElementById("images-block");
+  const imgList = document.getElementById("images-list");
+  const entries = Object.entries(imgs).filter(([k]) => k !== "briefing");
+  if (entries.length) {
+    imgBlock.classList.remove("hidden");
+    imgList.innerHTML = entries.map(([section, path]) =>
+      `<figure class="mag-img"><img src="/media/${esc(path)}" alt="${esc(section)}">` +
+      `<figcaption>${esc(section)}</figcaption></figure>`).join("");
+  }
 }
 
 function esc(x) {

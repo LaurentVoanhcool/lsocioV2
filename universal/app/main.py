@@ -23,7 +23,8 @@ app.mount("/media", StaticFiles(directory=str(config.MEDIA_DIR)), name="media")
 async def home(request: Request):
     missions = db().execute(
         "SELECT m.*, (SELECT COUNT(*) FROM parts p WHERE p.mission_id = m.id"
-        " AND p.content IS NOT NULL) AS done FROM missions m"
+        " AND p.content IS NOT NULL) AS done,"
+        " (m.animation IS NOT NULL) AS has_anim FROM missions m"
         " ORDER BY m.id DESC LIMIT 50").fetchall()
     return templates.TemplateResponse(request, "index.html",
                                       {"missions": missions,
@@ -85,7 +86,23 @@ async def mission_status(mission_id: int):
                         "workflow": camp["workflow"]},
             "master": {k: mview.get(k, "") for k in
                        ("maitre", "type_contenu", "strategie", "public")},
-            "agents": agents, "parts": parts, "events": events, "rpm": rpms}
+            "agents": agents, "parts": parts, "events": events, "rpm": rpms,
+            "images": timemag.for_mission(mission_id)}
+
+
+@app.post("/mission/{mission_id}/cancel")
+async def mission_cancel(mission_id: int):
+    engine.cancel(mission_id)
+    return RedirectResponse(f"/mission/{mission_id}", status_code=303)
+
+
+@app.get("/api/keys")
+async def keys_api():
+    try:
+        rpms = await dispatcher.rpm_view()
+    except Exception:  # noqa: BLE001
+        rpms = []
+    return {"keys": rpms}
 
 
 @app.get("/api/mission/{mission_id}/qcm")
