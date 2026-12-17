@@ -33,6 +33,11 @@ IMAGE_ROUNDS = 2
 QCM_QUESTIONS = 8
 QCM_AUTO_FILL = True
 
+SOURCES_TIMEOUT = 20.0
+SOURCES_MAX_PER_KIND = 4
+SOURCES_KINDS = ["duckduckgo", "arxiv", "pubmed", "wikipedia", "crossref"]
+SOURCES_USER_AGENT = "LFI/2027 (centre de recherche local; contact: local)"
+
 ANIMATION_SECONDS = 600
 ANIMATION_SCENES_MIN = 12
 

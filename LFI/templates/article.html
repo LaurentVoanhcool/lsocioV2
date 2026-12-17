@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel article-page">
+  <div class="qcm-head">
+    <h1>{{ a.titre }}</h1>
+    <a class="pill status-active" href="/run/{{ run.id }}">← retour au run</a>
+  </div>
+  {% if a.chapeau %}<p class="chapeau">{{ a.chapeau }}</p>{% endif %}
+  <div class="article-body">{{ html_article | safe }}</div>
+  {% if a.note %}<p class="hint">Évaluation du comité de lecture : <b>{{ a.note }}/10</b>
+  {% if a.comite and a.comite.corrections %} — corrections prévues : {{ a.comite.corrections | join(' ; ') }}{% endif %}</p>{% endif %}
+
+  {% if sections %}
+  <h2>Les parties et leurs experts</h2>
+  <ul class="events">
+    {% for s in sections %}
+    <li><b>Partie {{ s.n }}</b> <span class="agent">{{ s.expert }}</span> — {{ s.title }}
+      <span class="pill status-{{ 'done' if s.status == 'written' else 'other' }}">{{ s.status }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if sources %}
+  <h2>Sources</h2>
+  <ul class="events">
+    {% for s in sources %}
+    <li><span class="agent">[{{ s.kind }}]</span> {% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

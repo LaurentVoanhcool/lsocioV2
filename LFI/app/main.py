@@ -8,12 +8,14 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config, engine
+from . import config, engine, writer
+from . import md as markdown
 from .db import db, log_event
 from .dispatcher import dispatcher
 
 app = FastAPI(title="LFI — multi-agents universel")
 templates = Jinja2Templates(directory=str(config.BASE_DIR / "templates"))
+templates.env.globals["markdown"] = markdown
 app.mount("/static", StaticFiles(directory=str(config.BASE_DIR / "static")), name="static")
 app.mount("/media", StaticFiles(directory=str(config.MEDIA_DIR)), name="media")
 
@@ -70,7 +72,28 @@ async def run_page(request: Request, run_id: int):
     return templates.TemplateResponse(
         request, "run.html",
         {"run": run, "events": events, "qcm": qcm, "plan": plan,
-         "experts": engine.recruited(run_id)})
+         "experts": engine.recruited(run_id),
+         "article": writer.article_view(run_id)})
+
+
+@app.get("/run/{run_id}/article", response_class=HTMLResponse)
+async def article_page(request: Request, run_id: int):
+    run = db().execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+    if not run:
+        return RedirectResponse("/", status_code=303)
+    data = writer.article_view(run_id)
+    if not data:
+        return RedirectResponse(f"/run/{run_id}", status_code=303)
+    sources_rows = db().execute(
+        "SELECT kind, title, url FROM sources WHERE run_id = ? AND title != ''"
+        " ORDER BY kind, id LIMIT 60", (run_id,)).fetchall()
+    sections = db().execute(
+        "SELECT n, title, expert, status FROM sections WHERE run_id = ?"
+        " ORDER BY n", (run_id,)).fetchall()
+    return templates.TemplateResponse(
+        request, "article.html",
+        {"run": run, "a": data, "html_article": markdown.render(data["article"]),
+         "sources": sources_rows, "sections": sections})
 
 
 @app.post("/run/{run_id}/qcm")

@@ -46,6 +46,18 @@
 </section>
 {% endif %}
 
+{% if article %}
+<section class="panel article-panel">
+  <div class="qcm-head">
+    <h2>{{ article.titre or "Article" }}</h2>
+    <a class="pill status-done" href="/run/{{ run.id }}/article">Lire l'article complet →</a>
+  </div>
+  {% if article.chapeau %}<p class="qcm-analyse">{{ article.chapeau }}</p>{% endif %}
+  <div class="article-body">{{ markdown.render(article.article) | safe }}</div>
+  {% if article.note %}<p class="hint">Comité de lecture : <b>{{ article.note }}/10</b></p>{% endif %}
+</section>
+{% endif %}
+
 <section class="panel">
   <h2>Journal des agents</h2>
   <ul class="events">

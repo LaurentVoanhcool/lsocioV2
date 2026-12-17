@@ -176,6 +176,17 @@ main { flex: 1; width: min(1040px, 94vw); margin: 0 auto; padding: 22px 0 40px; 
 .plan-list li { margin: 4px 0; }
 .plan-list li::marker { color: var(--rouge); font-weight: 800; }
 
+/* ---------- article ---------- */
+.article-body { font-size: 1.02rem; max-width: 78ch; }
+.article-body h2 { color: var(--rouge); margin-top: 26px; border-bottom: 3px solid var(--jaune); display: table; padding-bottom: 3px; }
+.article-body h3, .article-body h4, .article-body h5 { color: var(--nuit); margin-top: 20px; }
+.article-body code { background: var(--creme); border: 1px solid var(--ligne); border-radius: 5px; padding: 1px 5px; font-size: .9em; }
+.article-body a { color: var(--rouge); }
+.chapeau { font-size: 1.12rem; font-style: italic; color: var(--nuit); background: #FFF7E0; border-left: 6px solid var(--jaune); border-radius: 8px; padding: 14px 18px; }
+.article-page h1 { color: var(--nuit); margin-bottom: 6px; }
+.article-page h2 { border-bottom: 3px solid var(--jaune); display: table; padding-bottom: 3px; }
+.article-panel { border-top: 6px solid var(--ok); }
+
 /* ---------- pied ---------- */
 .footer { background: var(--nuit-fonce); color: #9FB0C8; text-align: center; padding: 16px; font-size: .82rem; }
 .footer p { margin: 0; }
