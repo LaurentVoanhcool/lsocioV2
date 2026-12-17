@@ -10,6 +10,18 @@
   {% if a.note %}<p class="hint">Évaluation du comité de lecture : <b>{{ a.note }}/10</b>
   {% if a.comite and a.comite.corrections %} — corrections prévues : {{ a.comite.corrections | join(' ; ') }}{% endif %}</p>{% endif %}
 
+  {% if imgs %}
+  <div class="gallery">
+    <figure class="cover-frame">
+      <img src="/media/{{ imgs['couverture'] }}" alt="Couverture IA SUPER TIME MAGAZINE">
+      <figcaption>IA SUPER TIME MAGAZINE — la une</figcaption>
+    </figure>
+    {% for section, path in imgs.items() %}{% if section != 'couverture' %}
+    <figure><img src="/media/{{ path }}" alt="Illustration {{ section }}"><figcaption>{{ section }}</figcaption></figure>
+    {% endif %}{% endfor %}
+  </div>
+  {% endif %}
+
   {% if sections %}
   <h2>Les parties et leurs experts</h2>
   <ul class="events">

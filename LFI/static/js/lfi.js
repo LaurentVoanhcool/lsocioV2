@@ -28,7 +28,7 @@
         fetch("/api/run/" + runId + "/state")
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d.qcm_ready || ["ready", "article_ready", "error"].includes(d.status)) {
+            if (d.qcm_ready || ["ready", "article_ready", "images_ready", "error"].includes(d.status)) {
               location.reload();
               return;
             }

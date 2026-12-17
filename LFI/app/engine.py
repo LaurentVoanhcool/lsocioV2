@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from . import agents, config, workflows, writer
+from . import agents, config, images, workflows, writer
 from .db import db, log_event
 from .dispatcher import dispatcher, extract_json
 
@@ -36,8 +36,12 @@ async def _run(run_id: int) -> None:
         elif row["status"] == "queued" and not row["workflow"]:
             await _recruit(run_id, row["question"], row["context"])
             await writer.produce(run_id)
+            await images.generate_for_run(run_id)
         elif row["status"] == "ready" and not row["article"]:
             await writer.produce(run_id)
+            await images.generate_for_run(run_id)
+        elif row["status"] == "article_ready" and not images.for_run(run_id):
+            await images.generate_for_run(run_id)
     except Exception as exc:  # noqa: BLE001 — le run reste récupérable
         db().execute("UPDATE runs SET status = 'error' WHERE id = ?", (run_id,))
         db().commit()

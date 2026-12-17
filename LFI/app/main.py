@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config, engine, writer
+from . import config, engine, images, writer
 from . import md as markdown
 from .db import db, log_event
 from .dispatcher import dispatcher
@@ -73,7 +73,8 @@ async def run_page(request: Request, run_id: int):
         request, "run.html",
         {"run": run, "events": events, "qcm": qcm, "plan": plan,
          "experts": engine.recruited(run_id),
-         "article": writer.article_view(run_id)})
+         "article": writer.article_view(run_id),
+         "imgs": images.for_run(run_id)})
 
 
 @app.get("/run/{run_id}/article", response_class=HTMLResponse)
@@ -93,7 +94,8 @@ async def article_page(request: Request, run_id: int):
     return templates.TemplateResponse(
         request, "article.html",
         {"run": run, "a": data, "html_article": markdown.render(data["article"]),
-         "sources": sources_rows, "sections": sections})
+         "sources": sources_rows, "sections": sections,
+         "imgs": images.for_run(run_id)})
 
 
 @app.post("/run/{run_id}/qcm")

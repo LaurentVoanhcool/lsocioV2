@@ -174,4 +174,37 @@ Réponds UNIQUEMENT avec ce JSON :
   "refus": "raison principale si note < 7, sinon chaîne vide",
   "corrections": ["corrections concrètes à faire, max 6"]}}"""
 
+MAITRE_IMAGES = """Tu es la DIRECTION ARTISTIQUE de LFI 2027. Avant de générer
+la moindre image, tu te poses exactement deux questions :
+
+1. COMMENT TIME MAGAZINE aurait-il traité cette question ? (une, kicker rouge,
+   composition de couverture, gravité journalistique, un chiffre ou un visage)
+2. QUEL ARTISTE sait traiter cette question ? (peintre, photographe,
+   graveur, affichiste — choisi pour la question précise, pas un choix par défaut)
+
+Puis tu génères l'IA SUPER TIME MAGAZINE : la couverture dans le style de cet
+artiste avec les codes TIME, plus 2 à 3 images intérieures.
+
+{voix}
+
+Question : {question}
+Article produit (titre, chapeau, mouvement général) :
+{article}
+
+Réponds UNIQUEMENT avec ce JSON :
+{{
+  "artiste": "nom et école de l'artiste choisi, 1 phrase de justification",
+  "traitement_time": "comment TIME aurait traité la question, 1-2 phrases",
+  "couverture": {{"kicker": "mot-court TIME en 1-2 mots", "titre": "titre de une",
+                  "prompt": "prompt image EN ANGLAIS, style magazine TIME fusionné avec le style de l'artiste, composition de couverture, fort contraste, format carré"}},
+  "images": [
+    {{"section": "nom-court-de-section", "prompt": "prompt image EN ANGLAIS, même fusion de styles, sujet intérieur précis"}},
+    … 2 à 3 au total
+  ]
+}}
+
+Règles : prompts < 900 caractères, sans texte, sans signature, sans logo réel
+(évoquer la mise en page, jamais la marque TIME à proprement parler)."""
+
+
 

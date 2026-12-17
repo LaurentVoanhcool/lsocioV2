@@ -76,6 +76,14 @@ CREATE TABLE IF NOT EXISTS sections (
     status TEXT NOT NULL DEFAULT 'pending',
     UNIQUE(run_id, n)
 );
+CREATE TABLE IF NOT EXISTS images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    section TEXT NOT NULL DEFAULT 'couverture',
+    path TEXT NOT NULL,
+    prompt TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id INTEGER NOT NULL REFERENCES runs(id),
