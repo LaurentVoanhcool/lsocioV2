@@ -17,8 +17,17 @@ multi-clés (RPM individuel par clé, pause automatique si dépassement).
 ```
 question (+ très grande fenêtre de contexte libre)
 → IA MAÎTRE      définit maître, agents, type de contenu, stratégie, public,
-                 workflow (standard, débat, investigation, vulgarisation, essai)
-→ AGENTS         chaque expert écrit sa section en bulk sur le pool de clés
+                 workflow (standard, débat, investigation, vulgarisation,
+                 essai, comité, prospective, audit)
+→ QCM INTERACTIF 8 questions générées par l'IA pour CETTE question (types
+                 d'agents en cases à cocher, contenu, stratégie, public, ton,
+                 longueur…) — bouton « tout remplir par défaut », puis
+                 production en bulk
+→ AGENTS         chaque expert écrit sa section, en parallèle sur le pool
+                 de clés (bulk, jamais de freinage)
+→ WORKFLOW       effets réels selon le choix : débat contradictoire entre
+                 agents, fact-check FActScore des affirmations, double
+                 relecture croisée
 → COMITÉ         grille de lecture, réécriture si note < 8
 → ÉDITEUR        assemblage : article complet + rapport garanti non vide
                  (repli rule-based si l'IA échoue)
@@ -34,4 +43,4 @@ question (+ très grande fenêtre de contexte libre)
 3. **Images SUPER TIME MAGAZINE** — « comment TIME aurait traité la question,
    quel artiste sait la traiter » — à venir.
 4. **QCM interactif dynamique** généré par l'IA (8 questions, tout remplir par
-   défaut, cases à cocher agents / contenu / stratégie / public) — à venir.
+   défaut, cases à cocher agents / contenu / stratégie / public) — livré.

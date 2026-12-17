@@ -39,6 +39,7 @@ Ton angle, unique dans le comité : {angle}
 Question générale : « {question} »
 Type de contenu : {type_contenu} — Public : {public}
 Stratégie du comité : {strategie}
+Préférences de l'utilisateur (QCM) : {prefs}
 
 Ta section : n°{n} — « {title} » (rubrique {section_type})
 Angle imposé : {angle_section}
@@ -86,3 +87,52 @@ Assemble le résultat final. Réponds STRICTEMENT en JSON :
 {{"titre": "...", "chapo": "...", "edito": "texte d'ouverture signé du comité, 300 mots",
   "conclusion": "texte de clôture, 200 mots",
   "sections_intro": {{"{s1}": "...", "{s2}": "..."}}}}"""
+
+
+QCM = """Tu es l'IA MAÎTRE d'UNIVERSAL. Tu viens d'analyser la question et
+d'installer le dispositif. Maintenant tu prépares un QCM interactif de
+{count} questions pour laisser l'utilisateur ajuster le tir en quelques
+secondes. C'est TOI qui définis les questions : rien n'est figé, elles
+doivent être utiles pour CETTE question précise.
+
+Question : « {question} »
+Dispositif prévu : maître = {maitre} ; type de contenu = {type_contenu} ;
+workflow = {workflow} ; agents = {agents}
+
+Couvre au moins : le type de contenu, la stratégie, le public visé, le
+workflow (reprise de ta liste), le ton, la longueur, et une question à cases
+à cocher pour valider ou compléter les agents recrutés (options = les noms
+des agents + des profils supplémentaires utiles).
+
+Types de question autorisés : "single" (un choix, options), "multi" (cases à
+cocher, options), "text" (champ libre court, options = []).
+Chaque question a une option par défaut pertinente (champ "default" : la
+valeur par défaut, liste pour "multi").
+
+Réponds STRICTEMENT en JSON :
+{{"questions": [{{"id": "type_contenu", "label": "…", "type": "single",
+  "options": ["…", "…"], "default": "…"}}]}}"""
+
+CONTRADICTOIRE = """DÉBAT CONTRADICTOIRE d'UNIVERSAL.
+Question : « {question} »
+Tu es {critique}, {domaine}. Tu contestes la section « {title} » écrite par
+{auteur} (rubrique {section_type}).
+
+Section :
+---
+{texte}
+---
+Donne ta contradiction la plus forte : fait manquant, angle aveugle, risque
+d'erreur, perspective opposée. Trois à cinq phrases denses, aucune politesse.
+
+Puis {auteur} réécrit en intégrant la contradiction. Réponds ainsi :
+CONTRADICTION : <ton texte>
+CONSIGNE : <une phrase, ce que l'auteur doit intégrer>"""
+
+FACTCHECK = """Tu es le FACT-CHECKER d'UNIVERSAL (méthode FActScore).
+Question : « {question} »
+Affirmations extraites des sections (format n°section | affirmation) :
+{claims}
+Pour chaque affirmation douteuse : verdict "faux", "douteux" ou "imprécis"
+et la correction en une phrase. Réponds STRICTEMENT en JSON :
+{{"problems": [{{"n": 1, "claim": "…", "verdict": "…", "fix": "…"}}]}}"""

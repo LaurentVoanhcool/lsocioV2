@@ -1,11 +1,89 @@
+let QCM_DATA = null;
+
 async function poll() {
   try {
     const r = await fetch(`/api/mission/${window.MISSION_ID}`);
     if (!r.ok) return;
     const s = await r.json();
     render(s);
+    if (s.mission.status === "qcm" && !QCM_DATA) await loadQcm();
   } catch (e) { /* réseau local : on retentera */ }
 }
+
+async function loadQcm() {
+  try {
+    const r = await fetch(`/api/mission/${window.MISSION_ID}/qcm`);
+    if (!r.ok) return;
+    QCM_DATA = await r.json();
+    if (QCM_DATA.ready && !QCM_DATA.answered) {
+      renderQcm(QCM_DATA.questions);
+      document.getElementById("loader").classList.add("hidden");
+      document.getElementById("qcm-block").classList.remove("hidden");
+    }
+  } catch (e) { /* on retentera au prochain tour */ }
+}
+
+function renderQcm(questions) {
+  const form = document.getElementById("qcm-form");
+  form.innerHTML = questions.map((q, i) => {
+    const id = esc(String(q.id));
+    let body = "";
+    if (q.type === "multi") {
+      body = (q.options || []).map(o =>
+        `<label class="opt"><input type="checkbox" name="${id}" value="${esc(o)}"` +
+        `${(q.default || []).includes(o) ? " checked" : ""}> ${esc(o)}</label>`).join("");
+    } else if (q.type === "text") {
+      body = `<input type="text" name="${id}" value="${esc(q.default || "")}" placeholder="facultatif">`;
+    } else {
+      body = (q.options || []).map(o =>
+        `<label class="opt"><input type="radio" name="${id}" value="${esc(o)}"` +
+        `${o === q.default ? " checked" : ""}> ${esc(o)}</label>`).join("");
+    }
+    return `<div class="qcm-q"><div class="qcm-label">${i + 1}. ${esc(q.label)}` +
+      ` <small>(${q.type === "multi" ? "plusieurs choix" : q.type === "text" ? "texte libre" : "un choix"})</small></div>${body}</div>`;
+  }).join("");
+}
+
+function fillDefaults() {
+  if (!QCM_DATA || !QCM_DATA.ready) return;
+  renderQcm(QCM_DATA.questions);
+}
+
+function collectAnswers() {
+  const form = document.getElementById("qcm-form");
+  const answers = {};
+  if (!QCM_DATA || !QCM_DATA.ready) return answers;
+  for (const q of QCM_DATA.questions) {
+    const id = String(q.id);
+    if (q.type === "multi") {
+      answers[id] = [...form.querySelectorAll(`[name="${CSS.escape(id)}"]:checked`)]
+        .map(el => el.value);
+    } else if (q.type === "text") {
+      answers[id] = form.querySelector(`[name="${CSS.escape(id)}"]`)?.value || "";
+    } else {
+      const picked = form.querySelector(`[name="${CSS.escape(id)}"]:checked`);
+      answers[id] = picked ? picked.value : (q.default || "");
+    }
+  }
+  return answers;
+}
+
+async function sendQcm() {
+  const answers = collectAnswers();
+  await fetch(`/mission/${window.MISSION_ID}/qcm`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answers })
+  });
+  QCM_DATA = null;
+  document.getElementById("qcm-block").classList.add("hidden");
+  document.getElementById("loader").classList.remove("hidden");
+  document.getElementById("loader-text").textContent =
+    "Production en bulk : le comité travaille…";
+  poll();
+}
+
+function submitQcm(e) { e.preventDefault(); sendQcm(); return false; }
 
 function render(s) {
   const m = s.mission;
@@ -13,7 +91,7 @@ function render(s) {
   const loaderText = document.getElementById("loader-text");
   if (m.status === "done" || m.status === "error") {
     loader.classList.add("hidden");
-  } else {
+  } else if (m.status !== "qcm") {
     loaderText.textContent = `Phase : ${m.phase} — le comité travaille…`;
   }
 

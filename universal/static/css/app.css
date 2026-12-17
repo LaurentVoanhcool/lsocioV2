@@ -45,3 +45,11 @@ label { display: block; margin: 1rem 0 .3rem; font-weight: bold; }
 .keys-table th, .keys-table td { border-bottom: 1px solid var(--line); padding: .4rem .5rem; text-align: left; }
 .row-actions { display: flex; gap: .4rem; }
 .row-actions button { font-family: inherit; font-size: .8rem; padding: .2rem .5rem; cursor: pointer; background: transparent; border: 1px solid var(--line); }
+.qcm { border: 2px solid var(--accent); background: #fff; padding: 1.2rem 1.4rem; margin: 1.2rem 0; }
+.qcm-q { margin: .9rem 0; padding-bottom: .6rem; border-bottom: 1px dotted var(--line); }
+.qcm-label { font-weight: bold; }
+.qcm .opt { display: block; margin: .25rem 0; font-weight: normal; }
+.qcm input[type="text"] { margin-top: .3rem; }
+.qcm-actions { display: flex; gap: .8rem; margin-top: 1rem; }
+.qcm-actions .btn { margin-top: 0; }
+.status-débat, .status-fact-check { color: #9a6a00; }

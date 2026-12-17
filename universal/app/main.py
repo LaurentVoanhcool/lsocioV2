@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config, engine, master
+from . import config, engine, master, qcm
 from .db import db, log_event
 from .dispatcher import dispatcher
 
@@ -85,6 +85,39 @@ async def mission_status(mission_id: int):
             "master": {k: mview.get(k, "") for k in
                        ("maitre", "type_contenu", "strategie", "public")},
             "agents": agents, "parts": parts, "events": events, "rpm": rpms}
+
+
+@app.get("/api/mission/{mission_id}/qcm")
+async def qcm_get(mission_id: int):
+    camp = db().execute("SELECT id, status FROM missions WHERE id = ?",
+                        (mission_id,)).fetchone()
+    if not camp:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    questions = qcm.questions_for(mission_id)
+    return {"questions": questions,
+            "answered": camp["status"] != "qcm",
+            "ready": bool(questions)}
+
+
+@app.post("/mission/{mission_id}/qcm")
+async def qcm_post(request: Request, mission_id: int):
+    camp = db().execute("SELECT id, status FROM missions WHERE id = ?",
+                        (mission_id,)).fetchone()
+    if not camp:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    answers = body.get("answers") if isinstance(body, dict) else {}
+    if not isinstance(answers, dict):
+        answers = {}
+    qcm.apply(mission_id, answers)
+    db().execute("UPDATE missions SET status = 'running', phase = 'production'"
+                 " WHERE id = ?", (mission_id,))
+    db().commit()
+    engine.start(mission_id)
+    return RedirectResponse(f"/mission/{mission_id}", status_code=303)
 
 
 @app.get("/mission/{mission_id}/article", response_class=HTMLResponse)

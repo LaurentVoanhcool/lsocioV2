@@ -45,7 +45,13 @@ WORKFLOWS = {
     "investigation": "recherche de sources, fact-check par affirmations, dossier",
     "vulgarisation": "explication en couches successives, du simple au profond",
     "essai": "un seul fil d'essai long porté par tous les agents tour à tour",
+    "comite": "chaque section passe par deux relectures croisées avant validité",
+    "prospective": "scénarios contrastés, tendances, points de bascule, horizon",
+    "audit": "vérification systématique des affirmations avant toute écriture",
 }
 DEFAULT_WORKFLOW = "standard"
+
+QCM_COUNT = 8
+MAX_PARALLEL_AGENTS = 3
 
 SECTION_ORDER = ["constat", "mécanisme", "enjeu", "acteurs", "solution", "horizon"]
