@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
+{% if qcm %}
+{% include "_qcm.html" %}
+{% else %}
 <section class="panel loader-panel">
   <svg class="loader-svg" viewBox="0 0 120 120" role="img" aria-label="Chargement">
     <circle cx="60" cy="60" r="46" fill="none" stroke="#F1E7D6" stroke-width="10"/>
@@ -16,6 +19,7 @@
     <span class="pill status-active">{{ run.status }}</span>
   </div>
 </section>
+{% endif %}
 
 <section class="panel">
   <h2>Journal des agents</h2>

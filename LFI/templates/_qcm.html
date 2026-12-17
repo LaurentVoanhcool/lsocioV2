@@ -1,0 +1,51 @@
+<section class="panel qcm-panel">
+  <div class="qcm-head">
+    <h2>QCM interactif — composé par l'IA maître</h2>
+    {% if qcm.workflow %}<span class="pill status-active">workflow : {{ qcm.workflow[:70] }}</span>{% endif %}
+  </div>
+  {% if qcm.analyse %}<p class="qcm-analyse">{{ qcm.analyse }}</p>{% endif %}
+
+  {% if qcm.experts %}
+  <div class="expert-row">
+    {% for e in qcm.experts %}
+    <div class="expert-card">
+      <b>{{ e.nom }}</b>
+      <span class="expert-domain">{{ e.domaine }}</span>
+      <small>{{ e.pourquoi }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/run/{{ run.id }}/qcm" class="qcm-form" id="qcmForm">
+    {% for q in qcm.questions %}
+    <fieldset class="qcm-q" data-idx="{{ q.idx }}">
+      <legend>
+        <span class="qnum">{{ loop.index }}</span>
+        {{ q.question }}
+        {% if q.kind == 'multi' %}<span class="pill status-other">plusieurs choix</span>{% endif %}
+      </legend>
+      {% if q.theme %}<div class="qtheme">thème : {{ q.theme }}</div>{% endif %}
+      <div class="qopts">
+        {% for opt in q.options %}
+        <label class="opt">
+          <input type="{{ 'checkbox' if q.kind == 'multi' else 'radio' }}"
+                 name="answer_{{ q.idx }}" value="{{ opt }}"
+                 {% if q.kind == 'multi' %}
+                   {% if opt in (q.default if q.default is iterable and q.default is not string else []) %}checked{% endif %}
+                 {% else %}
+                   {% if opt == q.default %}checked{% endif %}
+                 {% endif %}>
+          <span>{{ opt }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="qcm-actions">
+      <button type="submit" name="autofill" value="1" class="btn-ghost"
+              title="Pré-remplit tout avec les choix recommandés par l'IA, puis lance">⚡ Tout remplir par défaut</button>
+      <button type="submit" class="btn-primary">Valider et lancer les agents</button>
+    </div>
+  </form>
+</section>

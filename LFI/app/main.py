@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config
+from . import config, engine
 from .db import db, log_event
 from .dispatcher import dispatcher
 
@@ -43,6 +43,7 @@ async def new_run(question: str = Form(...), context: str = Form("")):
     log_event(run_id, "LFI-MAÎTRE",
               f"Nouvelle question reçue : « {question[:120]} »"
               f" (contexte {len(context or '')} caractères)")
+    engine.start(run_id)
     return RedirectResponse(f"/run/{run_id}", status_code=303)
 
 
@@ -54,8 +55,52 @@ async def run_page(request: Request, run_id: int):
     events = db().execute(
         "SELECT ts, agent, level, message FROM events WHERE run_id = ?"
         " ORDER BY id DESC LIMIT 50", (run_id,)).fetchall()
+    qcm = None
+    if run["qcm"]:
+        try:
+            qcm = json.loads(run["qcm"])
+        except Exception:  # noqa: BLE001
+            qcm = None
     return templates.TemplateResponse(request, "run.html",
-                                      {"run": run, "events": events})
+                                      {"run": run, "events": events, "qcm": qcm})
+
+
+@app.post("/run/{run_id}/qcm")
+async def answer_qcm(run_id: int, request: Request):
+    run = db().execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+    if not run:
+        return RedirectResponse("/", status_code=303)
+    if not run["qcm"]:
+        return RedirectResponse(f"/run/{run_id}", status_code=303)
+    try:
+        qcm = json.loads(run["qcm"])
+    except Exception:  # noqa: BLE001
+        return RedirectResponse(f"/run/{run_id}", status_code=303)
+    form = await request.form()
+    autofill = bool(form.get("autofill"))
+    conn = db()
+    answered: dict[int, str] = {}
+    for q in qcm.get("questions", []):
+        idx = q["idx"]
+        if autofill:
+            d = q.get("default")
+            ans = " | ".join(d) if isinstance(d, list) else str(d or q["options"][0])
+        elif q["kind"] == "multi":
+            vals = [str(v)[:300] for v in form.getlist(f"answer_{idx}") if v]
+            ans = " | ".join(vals) if vals else " | ".join(
+                q.get("default") or [q["options"][0]])
+        else:
+            ans = str(form.get(f"answer_{idx}", "") or q["options"][0])[:300]
+        conn.execute(
+            "INSERT INTO answers(run_id, idx, answer) VALUES (?, ?, ?)"
+            " ON CONFLICT(run_id, idx) DO UPDATE SET answer = excluded.answer",
+            (run_id, idx, ans))
+        answered[idx] = ans
+    conn.commit()
+    log_event(run_id, "UTILISATEUR", "QCM répondu : " + json.dumps(
+        {f"Q{k}": v for k, v in sorted(answered.items())}, ensure_ascii=False)[:1500])
+    engine.after_answers(run_id, autofill)
+    return RedirectResponse(f"/run/{run_id}", status_code=303)
 
 
 @app.get("/api/run/{run_id}/state")

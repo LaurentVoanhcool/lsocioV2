@@ -149,6 +149,28 @@ main { flex: 1; width: min(1040px, 94vw); margin: 0 auto; padding: 22px 0 40px; 
 .keys-table button.danger { border-color: var(--rouge); color: var(--rouge); }
 .keys-table button.danger:hover { background: var(--rouge); color: #fff; }
 
+/* ---------- QCM dynamique ---------- */
+.qcm-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.qcm-head h2 { margin-bottom: 0; }
+.qcm-analyse { color: var(--texte-2); max-width: 75ch; }
+.expert-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.expert-card { background: #FFF7E0; border: 2px solid var(--jaune); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.expert-card b { color: var(--nuit); }
+.expert-domain { font-size: .78rem; color: var(--rouge); font-weight: 700; }
+.expert-card small { color: var(--texte-2); }
+.qcm-q { border: 2px solid var(--ligne); border-radius: 14px; margin: 0 0 18px; padding: 14px 18px 16px; }
+.qcm-q legend { font-weight: 800; color: var(--nuit); padding: 0 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qnum { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--rouge); color: #fff; font-size: .85rem; }
+.qtheme { font-size: .72rem; color: var(--texte-2); text-transform: uppercase; letter-spacing: .1em; margin: 2px 0 10px 36px; }
+.qopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-left: 0; }
+.opt { display: flex; align-items: flex-start; gap: 9px; border: 2px solid var(--ligne); border-radius: 10px; padding: 10px 12px; cursor: pointer; background: #fff; font-size: .9rem; }
+.opt:hover { border-color: var(--nuit); }
+.opt:has(input:checked) { border-color: var(--rouge); background: #FFF0F3; box-shadow: inset 3px 0 0 var(--rouge); }
+.opt input { margin-top: 3px; accent-color: var(--rouge); }
+.qcm-actions { display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+.btn-ghost { background: #fff; color: var(--nuit); border: 2px solid var(--nuit); border-radius: 12px; padding: 12px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+.btn-ghost:hover { background: var(--jaune); border-color: var(--jaune); color: var(--nuit-fonce); }
+
 /* ---------- pied ---------- */
 .footer { background: var(--nuit-fonce); color: #9FB0C8; text-align: center; padding: 16px; font-size: .82rem; }
 .footer p { margin: 0; }
