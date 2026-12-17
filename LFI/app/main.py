@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import animation, config, engine, images, writer
+from . import animation, config, engine, images, tts, writer
 from . import md as markdown
 from .db import db, log_event
 from .dispatcher import dispatcher
@@ -156,9 +156,10 @@ async def animation_page(request: Request, run_id: int):
     if not scenario:
         return RedirectResponse(f"/run/{run_id}", status_code=303)
     imgs = images.for_run(run_id)
+    audio = tts.existing(run_id) or {}
     return templates.TemplateResponse(
         request, "animation.html",
-        {"run": run, "scenario": scenario, "imgs": imgs})
+        {"run": run, "scenario": scenario, "imgs": imgs, "audio": audio})
 
 
 @app.get("/keys", response_class=HTMLResponse)

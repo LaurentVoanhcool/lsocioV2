@@ -7,10 +7,15 @@
   if (!stage) return;
   var scenario = JSON.parse(stage.dataset.scenarios || "{}");
   var imgs = JSON.parse(stage.dataset.imgs || "{}");
+  var audioData = {};
+  try { audioData = JSON.parse(stage.dataset.audio || "{}"); } catch (e) { audioData = {}; }
+  var audioByIndex = {};
+  (audioData.scenes || []).forEach(function (a) { audioByIndex[a.i] = a; });
   var scenes = scenario.scenes || [];
   var svg = document.getElementById("animSvg");
   var NS = "http://www.w3.org/2000/svg";
   var idx = 0, playing = true, t0 = 0, raf = null, elapsedBefore = 0;
+  var currentAudio = null, audioEnded = false, audioPausedAt = 0;
 
   var C = { rouge: "#E4032E", nuit: "#12233D", jaune: "#FFCC00",
             creme: "#FAF6EF", blanc: "#FFFDF7", texte2: "#5B5648" };
@@ -146,18 +151,56 @@
     }
   };
 
+  function stopAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    audioEnded = false;
+    var sp = document.getElementById("speaking");
+    if (sp) sp.textContent = "";
+  }
+
+  function playAudio(i) {
+    stopAudio();
+    var a = audioByIndex[i];
+    if (!a || !a.path) return;
+    currentAudio = new Audio("/media/" + a.path);
+    audioEnded = false;
+    currentAudio.addEventListener("ended", function () {
+      audioEnded = true;
+      var sp = document.getElementById("speaking");
+      if (sp) sp.textContent = "";
+    });
+    currentAudio.play().catch(function () { audioEnded = true; });
+    var sp = document.getElementById("speaking");
+    if (sp) sp.textContent = "🎙 " + (a.speaker || "");
+  }
+
   function show(i) {
     idx = (i + scenes.length) % scenes.length;
     (renderers[scenes[idx].type] || renderers.hero)(scenes[idx]);
     bar(idx);
     elapsedBefore = 0;
     t0 = performance.now();
+    playAudio(idx);
   }
 
   function tick(now) {
     if (playing) {
-      var d = (scenes[idx] && scenes[idx].duree || 20) * 1000;
-      if (now - t0 + elapsedBefore >= d) { show(idx + 1); }
+      var scene = scenes[idx] || {};
+      var minMs = (scene.duree || 20) * 1000;
+      var hasVoice = !!(audioByIndex[idx] && audioByIndex[idx].path);
+      var spoken = hasVoice
+        ? Math.max(minMs, (audioByIndex[idx].dur + 0.8) * 1000)
+        : minMs;
+      var elapsed = now - t0 + elapsedBefore;
+      if (hasVoice) {
+        if (elapsed >= spoken && audioEnded) { show(idx + 1); }
+        else if (elapsed >= spoken + 30000) { show(idx + 1); }
+      } else if (elapsed >= spoken) {
+        show(idx + 1);
+      }
     }
     raf = requestAnimationFrame(tick);
   }
@@ -168,8 +211,13 @@
   playBtn.addEventListener("click", function () {
     playing = !playing;
     playBtn.textContent = playing ? "⏸" : "▶";
-    if (playing) { t0 = performance.now(); }
-    else { elapsedBefore += performance.now() - t0; }
+    if (playing) {
+      t0 = performance.now();
+      if (currentAudio) currentAudio.play().catch(function () {});
+    } else {
+      elapsedBefore += performance.now() - t0;
+      if (currentAudio) { currentAudio.pause(); }
+    }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") show(idx + 1);

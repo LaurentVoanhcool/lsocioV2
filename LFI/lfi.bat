@@ -77,6 +77,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo [LFI] Voix francaises du TTS local (Piper) — telechargees une seule fois...
+if not exist "tts\voices" mkdir "tts\voices"
+call :voice fr_FR-siwis-medium siwis
+call :voice fr_FR-upmc-medium upmc
+echo [LFI] TTS local pret.
+
 echo.
 echo [LFI] Demarrage du serveur sur http://127.0.0.1:8602
 echo       (laisse cette fenetre ouverte ; Ctrl+C pour arreter)
@@ -85,3 +91,14 @@ start "" http://127.0.0.1:8602
 python -m app.main
 
 pause
+exit /b 0
+
+:voice
+set "VNAME=%~1"
+set "VSHORT=%~2"
+if exist "tts\voices\!VNAME!.onnx" if exist "tts\voices\!VNAME!.onnx.json" goto :eof
+echo [LFI] Telechargement de la voix !VNAME!...
+powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -Uri 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/fr/fr_!VSHORT!/medium/!VNAME!.onnx' -OutFile 'tts\voices\!VNAME!.onnx' } catch { exit 1 }" >nul 2>nul
+powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -Uri 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/fr/fr_!VSHORT!/medium/!VNAME!.onnx.json' -OutFile 'tts\voices\!VNAME!.onnx.json' } catch { exit 1 }" >nul 2>nul
+if exist "tts\voices\!VNAME!.onnx" (echo [LFI] Voix !VNAME! installee.) else (echo [LFI] Voix !VNAME! indisponible — l'emission audio sera sautee.)
+goto :eof
