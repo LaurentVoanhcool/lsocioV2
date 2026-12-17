@@ -37,19 +37,46 @@ async def build(campaign_id: int, llm) -> None:
     variables = dict(db().execute(
         "SELECT name, value FROM variables WHERE campaign_id = ?",
         (campaign_id,)).fetchall())
-    raw = await llm(campaign_id, "ÉDITEUR EN CHEF", [
-        {"role": "system", "content": agents.EDITEUR.format(
-            question=camp["question"], done=done, sections=section_summary,
-            format_livre=variables.get("format_livre", "Dossier de revue"),
-            titre_choice=variables.get("titre_choice",
-                                       "au choix de l'éditeur"),
-            research=(camp.get("research") or "")[:3000],
-            section_1=section_keys[0], section_2=section_keys[1])}],
-        max_tokens=1800, temperature=0.7)
-    from .dispatcher import extract_json
-    data = extract_json(raw) or {}
-    if not isinstance(data, dict):
-        data = {}
+    data: dict = {}
+    for attempt in (1, 2):
+        try:
+            raw = await llm(campaign_id, "ÉDITEUR EN CHEF", [
+                {"role": "system", "content": agents.EDITEUR.format(
+                    question=camp["question"], done=done, sections=section_summary,
+                    format_livre=variables.get("format_livre", "Dossier de revue"),
+                    titre_choice=variables.get("titre_choice",
+                                               "au choix de l'éditeur"),
+                    research=(camp.get("research") or "")[:3000],
+                    section_1=section_keys[0], section_2=section_keys[1])}],
+                max_tokens=1800, temperature=0.7)
+        except Exception as exc:  # noqa: BLE001 — le rapport ne doit jamais rester vide
+            log_event(campaign_id, "ÉDITEUR EN CHEF",
+                      f"Tentative {attempt} échouée : {str(exc)[:150]}", "warn")
+            continue
+        from .dispatcher import extract_json
+        parsed = extract_json(raw)
+        if isinstance(parsed, dict) and (parsed.get("edito") or parsed.get("une")):
+            data = parsed
+            break
+        log_event(campaign_id, "ÉDITEUR EN CHEF",
+                  f"Tentative {attempt} : réponse inexploitable, relance", "warn")
+    if not data:
+        log_event(campaign_id, "ÉDITEUR EN CHEF",
+                  "Repli rule-based : édito assemblé depuis les rubriques", "warn")
+        titres = [f"« {it['title']} » ({stype})"
+                  for stype, items in sections.items() for it in items[:3]]
+        data = {
+            "titre_revue": f"Question : {camp['question']}"[:200],
+            "une": f"{done} articles du comité multi-agents autour de : "
+                   f"{camp['question']}",
+            "edito": "Faute de réponse exploitable de l'éditeur en chef, ce numéro "
+                     "est assemblé directement depuis les textes validés du comité. "
+                     "Rubriques : " + ", ".join(
+                         f"{stype} ({len(items)})" for stype, items in sections.items())
+                     + ". Textes d'ouverture : " + " ; ".join(titres[:6]) + ".",
+            "sections_intro": {stype: f"Rubrique {stype} : {len(items)} article(s)."
+                               for stype, items in sections.items()},
+        }
 
     db().execute(
         "UPDATE campaigns SET titre_revue = ?, edito = ?, status = 'done',"
@@ -94,7 +121,7 @@ def view(campaign_id: int) -> dict | None:
     except Exception:  # noqa: BLE001
         edito_data = {}
     from . import images
-    return {"camp": camp, "sections": sections,
+    return {"camp": camp, "sections": sections, "question": camp["question"],
             "edito": edito_data.get("edito", ""),
             "une": edito_data.get("une", ""),
             "intros": edito_data.get("intros", {}),
