@@ -44,7 +44,10 @@ question (+ très grande fenêtre de contexte libre)
    scénario écrit par l'IA depuis l'article, voix françaises locales
    (edge-tts fr-FR Denise/Henri, installées par `universal.bat`) ; sans
    connexion, le diaporama retombe sur un minutage calculé.
-3. **Images SUPER TIME MAGAZINE** — « comment TIME aurait traité la question,
-   quel artiste sait la traiter » — à venir.
+3. **Images SUPER TIME MAGAZINE** (livrées) — le DIRECTEUR ARTISTIQUE IA se
+   demande « comment TIME aurait traité la question, quel artiste sait la
+   traiter », choisit un vrai artiste et fait générer la couverture (image IA
+   via Agnes, puis masthead et lignes de une composés en SVG par-dessus,
+   texte toujours net) ; sans image générée, couverture livrée en SVG pur.
 4. **QCM interactif dynamique** généré par l'IA (8 questions, tout remplir par
    défaut, cases à cocher agents / contenu / stratégie / public) — livré.

@@ -64,3 +64,4 @@ label { display: block; margin: 1rem 0 .3rem; font-weight: bold; }
 .progress { flex: 1; height: 8px; background: #ddd6c6; position: relative; }
 #progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width .3s; }
 .counter { color: #777; font-size: .9rem; white-space: nowrap; }
+img.cover-time { width: 100%; max-width: 560px; display: block; margin: 0 0 1.6rem; border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(0,0,0,.12); }

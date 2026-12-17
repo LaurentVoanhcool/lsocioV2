@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import animation, config, engine, master, qcm
+from . import animation, config, engine, master, qcm, timemag
 from .db import db, log_event
 from .dispatcher import dispatcher
 
@@ -127,7 +127,9 @@ async def article_page(request: Request, mission_id: int):
                         (mission_id,)).fetchone()
     if not camp:
         return RedirectResponse("/", status_code=303)
-    return templates.TemplateResponse(request, "article.html", {"camp": camp})
+    return templates.TemplateResponse(
+        request, "article.html",
+        {"camp": camp, "imgs_view": timemag.for_mission(mission_id)})
 
 
 @app.get("/mission/{mission_id}/rapport", response_class=PlainTextResponse)

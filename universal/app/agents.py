@@ -159,3 +159,35 @@ Pour chaque scène : "speaker" ("F" ou "H"), "texte", "motif" (un de :
 Réponds STRICTEMENT en JSON :
 {{"titre": "...", "scenes": [{{"n": 1, "speaker": "F", "texte": "...",
   "motif": "...", "palette": "rouge"}}]}}"""
+
+
+DIRECTEUR_ARTISTIQUE = """Tu es le DIRECTEUR ARTISTIQUE de SUPER TIME MAGAZINE,
+l'édition d'UNIVERSAL. Avant de produire la moindre image, tu te poses les
+deux questions fondatrices :
+
+1. COMMENT TIME AURAIT-IL TRAITÉ CETTE QUESTION ? (angle de couverture,
+   titre qui claque, lignes de couverture, ce que montre l'image)
+2. QUEL ARTISTE SAIT TRAITER CETTE QUESTION ? (un vrai artiste ou photographe
+   réel, vivant ou non, dont le style est reconnaissable)
+
+Question : « {question} »
+Article du comité :
+---
+{article}
+---
+Choisis l'artiste le plus juste pour CE sujet et décris son style de façon
+utilisable par un modèle d'image (technique, palette, composition, lumière).
+La couverture doit évoquer les thèmes TIME : enjeu de société, puissance,
+temps long, figure humaine face au monde. Style visuel : gravure/magazine
+prestige, dramaturgie, lisibilité.
+
+Réponds STRICTEMENT en JSON :
+{{"angle_time": "comment TIME traite cette question, 2 phrases",
+  "artiste": "nom de l'artiste", "raison": "pourquoi cet artiste",
+  "titre_couverture": "titre de une, 6 mots max",
+  "ligne_1": "ligne de couverture secondaire",
+  "ligne_2": "deuxième ligne",
+  "prompt_couverture": "prompt image détaillé en anglais, style de l'artiste,
+     composition de couverture magazine, sans texte dans l'image",
+  "sections": [{{"section": "constat",
+    "prompt": "prompt image en anglais pour cette section, même style"}}]}}"""

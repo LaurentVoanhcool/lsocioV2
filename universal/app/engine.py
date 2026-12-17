@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from . import agents, animation, config, master, qcm, typo
+from . import agents, animation, config, master, qcm, timemag, typo
 from .db import db, log_event
 from .dispatcher import dispatcher, extract_json
 
@@ -329,6 +329,13 @@ async def _run_impl(mission_id: int) -> None:
     if options.get("animation", True):
         _set(mission_id, phase="animation")
         await animation.build(mission_id, _llm)
+    if options.get("time_magazine", True):
+        _set(mission_id, phase="super time magazine")
+        try:
+            await timemag.build(mission_id, _llm)
+        except Exception as exc:  # noqa: BLE001 — les images ne bloquent jamais
+            log_event(mission_id, "SUPER TIME MAGAZINE",
+                      f"Échec des images (non bloquant) : {str(exc)[:150]}", "warn")
 
 
 def _rapport_rule_based(camp: dict, parts: list[dict], mview: dict) -> str:

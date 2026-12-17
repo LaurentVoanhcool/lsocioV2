@@ -72,6 +72,15 @@ CREATE TABLE IF NOT EXISTS events (
     msg TEXT NOT NULL,
     kind TEXT NOT NULL DEFAULT 'info'
 );
+CREATE TABLE IF NOT EXISTS images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mission_id INTEGER NOT NULL REFERENCES missions(id),
+    section TEXT NOT NULL DEFAULT 'couverture',
+    path TEXT NOT NULL,
+    prompt TEXT NOT NULL DEFAULT '',
+    artiste TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS qcm (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     mission_id INTEGER NOT NULL REFERENCES missions(id),
