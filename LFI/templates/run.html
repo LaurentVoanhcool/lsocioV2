@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+{% if qcm %}
+{% include "_qcm.html" %}
+{% else %}
+<section class="panel loader-panel">
+  <svg class="loader-svg" viewBox="0 0 120 120" role="img" aria-label="Chargement">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#F1E7D6" stroke-width="10"/>
+    <circle class="loader-arc" cx="60" cy="60" r="46" fill="none" stroke="#E4032E" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="90 200"/>
+    <circle cx="60" cy="60" r="20" fill="#FFCC00"/>
+  </svg>
+  <h1>{{ run.phase }}</h1>
+  <p class="lead">L'IA maître analyse la question, choisit le workflow multi-agents,
+  recrute de vrais experts du domaine et compose le QCM interactif (8 questions,
+  option « tout remplir par défaut »). Dès qu'il est prêt, il s'affiche ici.</p>
+  <blockquote class="run-question">« {{ run.question }} »</blockquote>
+  <div class="loader-state" id="state" data-run="{{ run.id }}" data-status="{{ run.status }}">
+    <span class="pill status-active">{{ run.status }}</span>
+  </div>
+</section>
+{% endif %}
+
+{% if experts %}
+<section class="panel">
+  <div class="qcm-head">
+    <h2>Équipe recrutée par l'IA maître</h2>
+    {% if run.workflow %}<span class="pill status-active">workflow : {{ run.workflow[:70] }}</span>{% endif %}
+  </div>
+  <div class="expert-row">
+    {% for e in experts %}
+    <div class="expert-card">
+      <b>{{ e.nom }}</b>
+      <span class="expert-domain">{{ e.domaine }}</span>
+      <small><b>Angle :</b> {{ e.angle }}</small>
+      <small><b>Mission :</b> {{ e.mission }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  {% if plan %}
+  <h3 class="plan-title">Plan de production</h3>
+  <ol class="plan-list">
+    {% for p in plan %}<li>{{ p }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if article %}
+<section class="panel article-panel">
+  <div class="qcm-head">
+    <h2>{{ article.titre or "Article" }}</h2>
+    <a class="pill status-done" href="/run/{{ run.id }}/article">Lire l'article complet →</a>
+  </div>
+  {% if article.chapeau %}<p class="qcm-analyse">{{ article.chapeau }}</p>{% endif %}
+  <div class="article-body">{{ markdown.render(article.article) | safe }}</div>
+  {% if article.note %}<p class="hint">Comité de lecture : <b>{{ article.note }}/10</b></p>{% endif %}
+  {% if run.animation %}
+  <p><a class="anim-link" href="/run/{{ run.id }}/animation">▶ Lancer l'animation — la réponse de l'IA</a></p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Journal des agents</h2>
+  <ul class="events">
+    {% for e in events %}
+    <li class="lvl-{{ e.level }}"><b>{{ e.ts }}</b> <span class="agent">{{ e.agent }}</span> — {{ e.message }}</li>
+    {% else %}
+    <li class="empty">Le journal s'écrit dès le premier agent réveillé.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

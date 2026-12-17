@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="anim-stage" id="stage" data-scenarios='{{ scenario | tojson }}' data-imgs='{{ imgs | tojson }}' data-audio='{{ audio | tojson }}'>
+  <svg id="animSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="anim-hud">
+    <button id="prev" title="Scène précédente">◀</button>
+    <button id="play" title="Lecture / pause">⏸</button>
+    <button id="next" title="Scène suivante">▶</button>
+    <span id="counter"></span>
+    <span id="speaking" class="speaking"></span>
+    <div class="anim-bar"><div id="bar"></div></div>
+    <a class="anim-back" href="/run/{{ run.id }}">✕ quitter</a>
+  </div>
+</div>
+<script src="/static/js/anim.js"></script>
+{% endblock %}

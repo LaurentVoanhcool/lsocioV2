@@ -1,0 +1,6 @@
+data/
+media/
+tts/
+.venv/
+__pycache__/
+*.pyc
