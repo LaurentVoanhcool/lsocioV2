@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from . import agents, config, master, qcm, typo
+from . import agents, animation, config, master, qcm, typo
 from .db import db, log_event
 from .dispatcher import dispatcher, extract_json
 
@@ -325,6 +325,10 @@ async def _run_impl(mission_id: int) -> None:
     await asyncio.gather(*(review(p) for p in reviewed))
     _set(mission_id, phase="assemblage")
     await _assemble(mission_id, mview)
+    options = json.loads(_camp(mission_id)["options"] or "{}")
+    if options.get("animation", True):
+        _set(mission_id, phase="animation")
+        await animation.build(mission_id, _llm)
 
 
 def _rapport_rule_based(camp: dict, parts: list[dict], mview: dict) -> str:

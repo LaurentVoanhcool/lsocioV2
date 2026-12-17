@@ -91,6 +91,9 @@ def db() -> sqlite3.Connection:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.executescript(SCHEMA)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(missions)").fetchall()}
+        if "animation" not in cols:
+            conn.execute("ALTER TABLE missions ADD COLUMN animation TEXT")
         _local.conn = conn
     return conn
 

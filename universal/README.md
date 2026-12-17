@@ -38,8 +38,12 @@ question (+ très grande fenêtre de contexte libre)
 1. **Article complet** (livré) — style profond Steiner/Céline sans vulgarité,
    ligne éditoriale : humanité, pacifisme, anti-impérialisme, pro-BRICS,
    LFI/Mélenchon, Assange.
-2. **Animation SVG 10 min** avec dialogue homme/femme en français et TTS locale
-   (voix fr-FR installées par `universal.bat` via edge-tts) — à venir.
+2. **Animation SVG ~10 min** (livrée) — diaporama de scènes SVG animées
+   (`/mission/<id>/animation`) : dialogue homme/femme en français (Léa & Marc,
+   style carnet de recherche : question → réponse → approfondissement),
+   scénario écrit par l'IA depuis l'article, voix françaises locales
+   (edge-tts fr-FR Denise/Henri, installées par `universal.bat`) ; sans
+   connexion, le diaporama retombe sur un minutage calculé.
 3. **Images SUPER TIME MAGAZINE** — « comment TIME aurait traité la question,
    quel artiste sait la traiter » — à venir.
 4. **QCM interactif dynamique** généré par l'IA (8 questions, tout remplir par

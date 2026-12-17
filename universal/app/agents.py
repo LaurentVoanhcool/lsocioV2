@@ -136,3 +136,26 @@ Affirmations extraites des sections (format n°section | affirmation) :
 Pour chaque affirmation douteuse : verdict "faux", "douteux" ou "imprécis"
 et la correction en une phrase. Réponds STRICTEMENT en JSON :
 {{"problems": [{{"n": 1, "claim": "…", "verdict": "…", "fix": "…"}}]}}"""
+
+
+DIALOGUE = """Tu es le SCÉNARISTE de l'animation UNIVERSAL : un diaporama SVG
+d'environ 10 minutes, dialogue homme/femme en français, à la manière d'un
+carnet de recherche audio (question → réponse → approfondissement → exemples
+concrets → désaccords féconds → synthèse finale).
+
+Question de départ : « {question} »
+Article du comité (source unique du dialogue) :
+---
+{article}
+---
+Écris un dialogue de {words} mots environ (≈ 10 minutes à 150 mots/minute),
+découpé en {n_scenes} scènes de 1 à 3 phrases denses. Léa (F) et Marc (H)
+alternent ; Léa ouvre en posant la question de l'utilisateur ; chaque scène
+fait avancer l'explication, aucune répétition, aucune formule de politesse.
+
+Pour chaque scène : "speaker" ("F" ou "H"), "texte", "motif" (un de :
+{motifs}), "palette" (un de : "rouge", "teal", "nuit", "ocre").
+
+Réponds STRICTEMENT en JSON :
+{{"titre": "...", "scenes": [{{"n": 1, "speaker": "F", "texte": "...",
+  "motif": "...", "palette": "rouge"}}]}}"""

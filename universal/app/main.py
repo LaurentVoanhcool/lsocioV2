@@ -9,13 +9,14 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import config, engine, master, qcm
+from . import animation, config, engine, master, qcm
 from .db import db, log_event
 from .dispatcher import dispatcher
 
 app = FastAPI(title="UNIVERSAL")
 templates = Jinja2Templates(directory=str(config.BASE_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(config.BASE_DIR / "static")), name="static")
+app.mount("/media", StaticFiles(directory=str(config.MEDIA_DIR)), name="media")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -136,6 +137,25 @@ async def rapport_page(mission_id: int):
     if not camp:
         return PlainTextResponse("introuvable", status_code=404)
     return camp["rapport"] or "(rapport non encore assemblé)"
+
+
+@app.get("/mission/{mission_id}/animation", response_class=HTMLResponse)
+async def animation_page(request: Request, mission_id: int):
+    manifest = animation.manifest_for(mission_id)
+    if not manifest:
+        return RedirectResponse(f"/mission/{mission_id}", status_code=303)
+    return templates.TemplateResponse(request, "animation.html",
+                                      {"camp": db().execute(
+                                          "SELECT * FROM missions WHERE id = ?",
+                                          (mission_id,)).fetchone()})
+
+
+@app.get("/api/mission/{mission_id}/animation")
+async def animation_manifest(mission_id: int):
+    manifest = animation.manifest_for(mission_id)
+    if not manifest:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return manifest
 
 
 @app.get("/keys", response_class=HTMLResponse)

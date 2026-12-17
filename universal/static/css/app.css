@@ -53,3 +53,14 @@ label { display: block; margin: 1rem 0 .3rem; font-weight: bold; }
 .qcm-actions { display: flex; gap: .8rem; margin-top: 1rem; }
 .qcm-actions .btn { margin-top: 0; }
 .status-débat, .status-fact-check { color: #9a6a00; }
+.player-head { margin-bottom: 1rem; }
+.player-shell { max-width: 1000px; margin: 0 auto; }
+#stage { position: relative; border: 1px solid var(--line); background: #000; }
+#stage img { display: block; width: 100%; height: auto; }
+.subtitle { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(10,10,14,.82); color: #f4efe4; padding: .6rem 1rem; font-size: .95rem; max-height: 4.5rem; overflow: auto; }
+.controls { display: flex; align-items: center; gap: .8rem; padding: .7rem .2rem; }
+.ctl { font-size: 1.1rem; background: transparent; border: 1px solid var(--line); padding: .3rem .7rem; cursor: pointer; }
+.ctl.big { font-size: 1.4rem; }
+.progress { flex: 1; height: 8px; background: #ddd6c6; position: relative; }
+#progress-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width .3s; }
+.counter { color: #777; font-size: .9rem; white-space: nowrap; }
