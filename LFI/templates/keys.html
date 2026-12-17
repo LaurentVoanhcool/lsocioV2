@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <h1>Clés API Agnes AI</h1>
+  <p class="hint">Chaque clé est un ouvrier : RPM individuel respecté (fenêtre glissante 60 s),
+  1 requête simultanée par clé, circuit breaker sur échecs répétés.
+  Quand le RPM d'une clé est atteint, la requête <b>se met en pause</b> puis repart — elle n'échoue jamais.</p>
+
+  <form method="post" action="/keys/add" class="key-form">
+    <div class="key-fields">
+      <input type="text" name="label" placeholder="Étiquette commune (ex. Agnes lot 1)">
+      <input type="number" name="rpm_limit" value="10" min="1" max="120" title="RPM max de ces clés">
+      <button type="submit" class="btn-primary">Ajouter toutes les clés</button>
+    </div>
+    <textarea name="api_key" rows="6" required
+      placeholder="Colle ici tes clés API — une par ligne :&#10;sk-xxxxx&#10;sk-yyyyy&#10;sk-zzzzz"></textarea>
+  </form>
+
+  <table class="keys-table">
+    <tr><th>#</th><th>Étiquette</th><th>Clé</th><th>RPM</th><th>Utilisé / 60 s</th><th>OK</th><th>Échecs</th><th>État</th><th></th></tr>
+    {% for k in keys %}
+    <tr>
+      <td>{{ k.id }}</td>
+      <td>{{ k.label }}</td>
+      <td class="mono">{{ k.api_key[:6] }}…{{ k.api_key[-4:] }}</td>
+      <td>{{ k.rpm_limit }}</td>
+      <td>{{ k.rpm_used }}{% if k.in_flight %} · 1 en cours{% endif %}</td>
+      <td>{{ k.ok }}</td>
+      <td>{{ k.fails }}</td>
+      <td>
+        {% if not k.active %}<span class="pill status-other">inactive</span>
+        {% elif k.paused %}<span class="pill status-paused">en pause (RPM)</span>
+        {% else %}<span class="pill status-done">active</span>{% endif %}
+      </td>
+      <td class="actions">
+        <form method="post" action="/keys/{{ k.id }}/toggle"><button>{{ 'Désactiver' if k.active else 'Activer' }}</button></form>
+        <form method="post" action="/keys/{{ k.id }}/delete"><button class="danger">Suppr.</button></form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="empty">Aucune clé. Colle ton lot de clés Agnes AI ci-dessus.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

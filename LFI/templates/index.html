@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <svg class="hero-art" viewBox="0 0 520 240" role="img" aria-label="Illustration plate : soleil insoumis sur vagues de foule">
+    <rect width="520" height="240" fill="none"/>
+    <circle cx="150" cy="86" r="52" fill="#FFCC00"/>
+    <circle cx="150" cy="86" r="52" fill="none" stroke="#12233D" stroke-width="4"/>
+    <g stroke="#12233D" stroke-width="4" stroke-linecap="round">
+      <line x1="150" y1="10" x2="150" y2="26"/>
+      <line x1="150" y1="146" x2="150" y2="162"/>
+      <line x1="74" y1="86" x2="90" y2="86"/>
+      <line x1="210" y1="86" x2="226" y2="86"/>
+      <line x1="96" y1="32" x2="107" y2="43"/>
+      <line x1="193" y1="129" x2="204" y2="140"/>
+      <line x1="204" y1="32" x2="193" y2="43"/>
+      <line x1="107" y1="129" x2="96" y2="140"/>
+    </g>
+    <path d="M0 190c60-38 120-38 180 0s120 38 180 0 120-38 160-10v60H0z" fill="#E4032E"/>
+    <path d="M0 214c60-30 120-30 180 0s120 30 180 0 120-30 160-6v32H0z" fill="#12233D"/>
+    <g fill="#12233D">
+      <circle cx="330" cy="66" r="14"/>
+      <rect x="316" y="82" width="28" height="40" rx="10"/>
+      <circle cx="392" cy="80" r="10"/>
+      <rect x="382" y="92" width="20" height="30" rx="8" fill="#E4032E"/>
+      <circle cx="446" cy="56" r="17"/>
+      <rect x="429" y="76" width="34" height="46" rx="12"/>
+    </g>
+    <rect x="300" y="132" width="182" height="10" rx="5" fill="#FFCC00"/>
+  </svg>
+  <div class="hero-copy">
+    <h1>Pose ta question.<br>L'IA recrute ses experts.</h1>
+    <p class="lead">Universel : sociologie, physique, poésie, géopolitique, code…
+    La question définit les agents, le style, les images et l'émission.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="post" action="/run/new" class="ask">
+    <label for="question" class="ask-label">Ta question <span class="req">obligatoire</span></label>
+    <textarea id="question" name="question" rows="8" required
+      placeholder="Ex. : Pourquoi l'intelligence artificielle doit-elle rester un bien commun ? — ou n'importe quel sujet, de la mécanique quantique à la poésie de Rimbaud."></textarea>
+    <div class="ask-meta"><span id="qcount">0</span> caractères · fenêtre de contexte très large (8 000)</div>
+
+    <label for="context" class="ask-label">Contexte additionnel <span class="opt">facultatif</span></label>
+    <textarea id="context" name="context" rows="6"
+      placeholder="Colle ici tout le contexte utile : articles, données, consignes, corpus… (jusqu'à 200 000 caractères)"></textarea>
+    <div class="ask-meta"><span id="ccount">0</span> caractères</div>
+
+    <div class="ask-foot">
+      <div class="ask-note">
+        <svg class="dot" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#FFCC00"/></svg>
+        Au clic : loader pendant que l'IA maître prépare le QCM interactif
+        ({{ qcm_questions }} questions, option « tout remplir par défaut »),
+        puis tout part en bulk — jamais de freinage.
+      </div>
+      <button type="submit" class="btn-primary">Lancer les agents</button>
+    </div>
+  </form>
+</section>
+
+<section class="runs">
+  <h2>Dernières questions</h2>
+  <ul class="run-list">
+    {% for r in runs %}
+    <li><a href="/run/{{ r.id }}">
+      <span class="pill status-{{ 'done' if r.status == 'done' else ('active' if r.status == 'queued' else 'other') }}">{{ r.phase }}</span>
+      <span class="run-q">{{ r.question[:110] }}</span>
+      <time>{{ r.created_at }}</time></a></li>
+    {% else %}
+    <li class="empty">Aucune question pour l'instant — la première écrit l'histoire.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

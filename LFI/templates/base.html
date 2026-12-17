@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}LFI — Intelligence multi-agents{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/lfi.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo-lfi" viewBox="0 0 64 64">
+      <rect x="2" y="2" width="60" height="60" rx="10" fill="#E4032E"/>
+      <path d="M14 46V18h7v22h13v6H14z" fill="#FFFDF7"/>
+      <circle cx="45" cy="24" r="8" fill="#FFCC00"/>
+      <path d="M32 46l10-16 10 16H32z" fill="#12233D"/>
+    </symbol>
+  </defs>
+</svg>
+<header class="topbar">
+  <a class="logo" href="/"><svg class="logo-mark"><use href="#logo-lfi"/></svg>
+    <span class="logo-word">LFI<em>2027</em></span>
+    <small>intelligence multi-agents · universel</small></a>
+  <nav>
+    <a href="/">Question</a>
+    <a href="/keys">Clés API</a>
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer">
+  <p>La connaissance n'est un trésor que si on la partage — humanité, pacifisme, excellence.</p>
+</footer>
+<script src="/static/js/lfi.js"></script>
+</body>
+</html>

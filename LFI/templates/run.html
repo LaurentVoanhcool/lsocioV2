@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel loader-panel">
+  <svg class="loader-svg" viewBox="0 0 120 120" role="img" aria-label="Chargement">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#F1E7D6" stroke-width="10"/>
+    <circle class="loader-arc" cx="60" cy="60" r="46" fill="none" stroke="#E4032E" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="90 200"/>
+    <circle cx="60" cy="60" r="20" fill="#FFCC00"/>
+  </svg>
+  <h1>{{ run.phase }}</h1>
+  <p class="lead">L'IA maître analyse la question, choisit le workflow multi-agents,
+  recrute de vrais experts du domaine et compose le QCM interactif (8 questions,
+  option « tout remplir par défaut »). Dès qu'il est prêt, il s'affiche ici.</p>
+  <blockquote class="run-question">« {{ run.question }} »</blockquote>
+  <div class="loader-state" id="state" data-run="{{ run.id }}" data-status="{{ run.status }}">
+    <span class="pill status-active">{{ run.status }}</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Journal des agents</h2>
+  <ul class="events">
+    {% for e in events %}
+    <li class="lvl-{{ e.level }}"><b>{{ e.ts }}</b> <span class="agent">{{ e.agent }}</span> — {{ e.message }}</li>
+    {% else %}
+    <li class="empty">Le journal s'écrit dès le premier agent réveillé.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
