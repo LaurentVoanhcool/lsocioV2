@@ -28,7 +28,10 @@
         fetch("/api/run/" + runId + "/state")
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d.qcm_ready) { location.reload(); return; }
+            if (d.qcm_ready || d.status === "ready" || d.status === "error") {
+              location.reload();
+              return;
+            }
             if (d.phase) {
               var pill = state.querySelector(".pill");
               if (pill) pill.textContent = d.phase;

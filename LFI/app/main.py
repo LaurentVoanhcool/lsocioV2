@@ -61,8 +61,16 @@ async def run_page(request: Request, run_id: int):
             qcm = json.loads(run["qcm"])
         except Exception:  # noqa: BLE001
             qcm = None
-    return templates.TemplateResponse(request, "run.html",
-                                      {"run": run, "events": events, "qcm": qcm})
+    plan = []
+    if run["plan"]:
+        try:
+            plan = json.loads(run["plan"])
+        except Exception:  # noqa: BLE001
+            plan = []
+    return templates.TemplateResponse(
+        request, "run.html",
+        {"run": run, "events": events, "qcm": qcm, "plan": plan,
+         "experts": engine.recruited(run_id)})
 
 
 @app.post("/run/{run_id}/qcm")
@@ -106,11 +114,12 @@ async def answer_qcm(run_id: int, request: Request):
 @app.get("/api/run/{run_id}/state")
 async def run_state(run_id: int):
     row = db().execute(
-        "SELECT status, phase, qcm FROM runs WHERE id = ?", (run_id,)).fetchone()
+        "SELECT status, phase, qcm, workflow FROM runs WHERE id = ?",
+        (run_id,)).fetchone()
     if not row:
         return JSONResponse({"error": "run introuvable"}, status_code=404)
     return {"status": row["status"], "phase": row["phase"],
-            "qcm_ready": bool(row["qcm"])}
+            "qcm_ready": bool(row["qcm"]), "workflow": row["workflow"]}
 
 
 @app.get("/keys", response_class=HTMLResponse)

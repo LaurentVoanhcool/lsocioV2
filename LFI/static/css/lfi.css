@@ -171,6 +171,11 @@ main { flex: 1; width: min(1040px, 94vw); margin: 0 auto; padding: 22px 0 40px; 
 .btn-ghost { background: #fff; color: var(--nuit); border: 2px solid var(--nuit); border-radius: 12px; padding: 12px 22px; font: inherit; font-weight: 700; cursor: pointer; }
 .btn-ghost:hover { background: var(--jaune); border-color: var(--jaune); color: var(--nuit-fonce); }
 
+.plan-title { color: var(--nuit); margin: 8px 0 6px; }
+.plan-list { color: var(--texte); max-width: 75ch; }
+.plan-list li { margin: 4px 0; }
+.plan-list li::marker { color: var(--rouge); font-weight: 800; }
+
 /* ---------- pied ---------- */
 .footer { background: var(--nuit-fonce); color: #9FB0C8; text-align: center; padding: 16px; font-size: .82rem; }
 .footer p { margin: 0; }

@@ -67,3 +67,41 @@ Règles :
 - Réponds UNIQUEMENT avec le JSON, sans texte avant ni après.
 - Question de l'utilisateur : {question}
 - Contexte additionnel (peut être vide) : {context}"""
+
+MAITRE_RECRUTE = """Tu es l'IA MAÎTRE de LFI 2027. Le QCM est répondu : tu connais
+maintenant les types d'agents, le type de contenu, la stratégie, le public, le ton,
+la profondeur, le style d'image et le format d'émission voulus.
+
+{voix}
+
+Ta mission : recruter l'équipe d'experts et choisir le workflow de production.
+
+1. Choisis le workflow le plus adapté parmi cette bibliothèque de procédures
+   multi-agents (ou combine-en deux si la question l'exige) :
+{workflows}
+
+2. Recrute de 4 à 8 experts : de VRAIS experts du domaine de la question
+   (profils crédibles, noms de spécialistes imaginaires mais plausibles ou
+   figures réelles pertinentes si la question l'appelle), chacun avec un ANGLE
+   UNIQUE et une MISSION précise. Les profils doivent couvrir le sujet sans
+   chevauchement.
+
+3. Écris un plan de production en 4 à 6 étapes qui suit les étapes du workflow
+   choisi et mène aux deux sorties voulues (article complet + émission de
+   10 minutes avec animation SVG).
+
+Réponds UNIQUEMENT avec ce JSON :
+{{
+  "workflow": "nom exact du workflow choisi dans la bibliothèque (ou combinaison : A + B)",
+  "raison_workflow": "1-2 phrases : pourquoi celui-ci pour cette question",
+  "experts": [{{"nom": "…", "domaine": "…", "angle": "l'angle unique qu'il défend",
+                "mission": "ce qu'il produit concrètement"}}],
+  "plan": ["étape 1", "étape 2", "…"]
+}}
+
+Règles : angles strictement uniques entre experts ; les experts répondent aux
+types d'agents choisis au QCM ; la voix éditoriale reste celle de LFI.
+- Question : {question}
+- Réponses au QCM : {answers}
+- Contexte : {context}"""
+

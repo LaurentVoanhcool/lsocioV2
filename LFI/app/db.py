@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS runs (
     options TEXT NOT NULL DEFAULT '{}',
     qcm TEXT,
     workflow TEXT,
+    plan TEXT,
     experts TEXT,
     article TEXT,
     animation TEXT,
@@ -47,6 +48,14 @@ CREATE TABLE IF NOT EXISTS answers (
     idx INTEGER NOT NULL,
     answer TEXT NOT NULL DEFAULT '',
     UNIQUE(run_id, idx)
+);
+CREATE TABLE IF NOT EXISTS experts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    nom TEXT NOT NULL,
+    domaine TEXT NOT NULL,
+    angle TEXT NOT NULL DEFAULT '',
+    mission TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,6 +76,10 @@ def connect() -> sqlite3.Connection:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(SCHEMA)
+        try:
+            conn.execute("ALTER TABLE runs ADD COLUMN plan TEXT")
+        except sqlite3.OperationalError:
+            pass
         conn.commit()
         _local.conn = conn
     return conn

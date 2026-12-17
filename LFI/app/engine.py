@@ -1,10 +1,14 @@
-"""Moteur LFI — orchestration async des phases. Étape 2 : préparation du QCM."""
+"""Moteur LFI — orchestration async des phases.
+
+Étape 2 : préparation du QCM. Étape 3 : recrutement des experts et choix
+du workflow multi-agents dans la bibliothèque.
+"""
 from __future__ import annotations
 
 import asyncio
 import json
 
-from . import agents, config
+from . import agents, config, workflows
 from .db import db, log_event
 from .dispatcher import dispatcher, extract_json
 
@@ -18,17 +22,23 @@ def start(run_id: int) -> None:
 
 
 async def _run(run_id: int) -> None:
-    row = db().execute("SELECT question, context, qcm FROM runs WHERE id = ?",
-                       (run_id,)).fetchone()
-    if not row or row["qcm"]:
+    row = db().execute(
+        "SELECT question, context, qcm, workflow, status FROM runs WHERE id = ?",
+        (run_id,)).fetchone()
+    if not row:
         return
-    _phase(run_id, "préparation du QCM", "queued")
     try:
-        await _prepare_qcm(run_id, row["question"], row["context"])
+        if row["status"] == "error":
+            return
+        if not row["qcm"]:
+            _phase(run_id, "préparation du QCM", "queued")
+            await _prepare_qcm(run_id, row["question"], row["context"])
+        elif row["status"] == "queued" and not row["workflow"]:
+            await _recruit(run_id, row["question"], row["context"])
     except Exception as exc:  # noqa: BLE001 — le run reste récupérable
         db().execute("UPDATE runs SET status = 'error' WHERE id = ?", (run_id,))
         db().commit()
-        log_event(run_id, "LFI-MAÎTRE", f"Échec de la préparation : {exc}", "error")
+        log_event(run_id, "LFI-MAÎTRE", f"Échec de la phase : {exc}", "error")
 
 
 async def _prepare_qcm(run_id: int, question: str, context: str) -> None:
@@ -114,13 +124,91 @@ def defaults(qcm: dict) -> dict[int, str]:
 def after_answers(run_id: int, autofill: bool) -> None:
     conn = db()
     conn.execute(
-        "UPDATE runs SET options = ?, status = 'queued',"
-        " phase = 'recrutement des experts' WHERE id = ?",
-        (json.dumps({"autofill": autofill}, ensure_ascii=False), run_id))
+        "UPDATE runs SET status = 'queued', phase = 'recrutement des experts'"
+        " WHERE id = ?", (run_id,))
     conn.commit()
     log_event(run_id, "UTILISATEUR",
               f"QCM répondu{' (tout par défaut)' if autofill else ''} — "
               "lancement du recrutement des experts")
+    start(run_id)
+
+
+async def _recruit(run_id: int, question: str, context: str) -> None:
+    _phase(run_id, "recrutement des experts", "recruiting")
+    answers_rows = db().execute(
+        "SELECT idx, answer FROM answers WHERE run_id = ? ORDER BY idx",
+        (run_id,)).fetchall()
+    answers = "\n".join(f"Q{r['idx']} : {r['answer']}" for r in answers_rows)
+    prompt = agents.MAITRE_RECRUTE.format(
+        voix=config.VOIX_EDITORIALE, workflows=workflows.WORKFLOWS_PROMPT,
+        question=question[:4000], answers=answers[:3000] or "(aucune)",
+        context=(context or "")[:4000] or "(aucun)")
+    last_error: Exception | None = None
+    for attempt in range(config.LLM_RETRIES):
+        try:
+            raw, _key = await dispatcher.call(
+                [{"role": "system", "content": prompt},
+                 {"role": "user", "content":
+                  f"Recrute l'équipe et choisis le workflow pour : {question[:1500]}"}],
+                max_tokens=2200, temperature=0.6)
+            data = extract_json(raw)
+            if not isinstance(data, dict):
+                raise ValueError("JSON de recrutement illisible")
+            data = _sanitize_recruit(data)
+            _save_recruit(run_id, data)
+            log_event(run_id, "RECRUTEUR",
+                      f"Équipe recrutée : {len(data['experts'])} experts, workflow "
+                      f"« {data['workflow']} » — {data['raison_workflow'][:140]}", "ok")
+            _phase(run_id, "prêt pour la production (article + émission)", "ready")
+            return
+        except Exception as exc:  # noqa: BLE001 — nouvelle tentative
+            last_error = exc
+            log_event(run_id, "RECRUTEUR",
+                      f"Tentative {attempt + 1}/{config.LLM_RETRIES} échouée : "
+                      f"{exc}", "warn")
+            await asyncio.sleep(config.RETRY_DELAY)
+    raise last_error or RuntimeError("recrutement impossible")
+
+
+def _sanitize_recruit(data: dict) -> dict:
+    experts = []
+    for e in (data.get("experts") or [])[:8]:
+        if not isinstance(e, dict) or not str(e.get("nom", "")).strip():
+            continue
+        experts.append({"nom": str(e["nom"])[:120],
+                        "domaine": str(e.get("domaine", ""))[:160],
+                        "angle": str(e.get("angle", ""))[:500],
+                        "mission": str(e.get("mission", ""))[:500]})
+    if len(experts) < 2:
+        raise ValueError(f"équipe trop pauvre : {len(experts)} expert(s)")
+    plan = [str(p)[:300] for p in (data.get("plan") or []) if str(p).strip()][:8]
+    workflow = str(data.get("workflow", "")).strip()[:200]
+    if not workflow:
+        raise ValueError("workflow manquant")
+    return {"workflow": workflow,
+            "raison_workflow": str(data.get("raison_workflow", ""))[:600],
+            "experts": experts, "plan": plan}
+
+
+def _save_recruit(run_id: int, data: dict) -> None:
+    conn = db()
+    conn.execute("DELETE FROM experts WHERE run_id = ?", (run_id,))
+    for e in data["experts"]:
+        conn.execute(
+            "INSERT INTO experts(run_id, nom, domaine, angle, mission)"
+            " VALUES (?, ?, ?, ?, ?)",
+            (run_id, e["nom"], e["domaine"], e["angle"], e["mission"]))
+    conn.execute("UPDATE runs SET workflow = ?, plan = ? WHERE id = ?",
+                 (data["workflow"],
+                  json.dumps(data["plan"], ensure_ascii=False), run_id))
+    conn.commit()
+
+
+def recruited(run_id: int) -> list[dict]:
+    rows = db().execute(
+        "SELECT nom, domaine, angle, mission FROM experts WHERE run_id = ?"
+        " ORDER BY id", (run_id,)).fetchall()
+    return [dict(r) for r in rows]
 
 
 def _phase(run_id: int, phase: str, status: str) -> None:
